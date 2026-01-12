@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Durancan Çetin | AI Portföy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS AYARLARI --- */
+        :root {
+            --neon-cyan: #00f3ff;
+            --code-green: #00ff41;
+            --text-white: #ffffff;
+            --bg-color: #050505;
+            --glass-bg: rgba(12, 12, 18, 0.85);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; position: relative;
+        }
+
+        /* --- ARKA PLAN KODLARI --- */
+        .code-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6;
+            color: var(--neon-cyan); 
+            opacity: 0.15;
+            z-index: -2;
+            overflow: hidden; pointer-events: none; display: flex; justify-content: center;
+        }
+        /* Animasyon süresini ve akışın düzgünlüğü için ayar */
+        .code-content { 
+            width: 100%; padding: 20px; text-align: left; 
+            animation: scrollUp 100s linear infinite; 
+        }
+        @keyframes scrollUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+        /* --- SİNİR AĞI --- */
+        #neural-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        /* --- ANA KART --- */
+        .card {
+            position: relative; width: 90%; max-width: 420px;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 20px;
+            padding: 40px 25px; text-align: center;
+            box-shadow: 0 0 70px rgba(0, 0, 0, 0.9); z-index: 10;
+            opacity: 0; transform: translateY(30px) scale(0.95);
+            transition: all 1s ease-out;
+        }
+        .card.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .profile-container {
+            width: 140px; height: 140px; margin: 0 auto 20px; position: relative;
+        }
+        .profile-img {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+        }
+        .profile-container::before {
+            content: ''; position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px;
+            border-radius: 50%; border: 1px dashed var(--code-green);
+            animation: rotate 12s linear infinite;
+        }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        /* --- İSİM (GÜNCELLENDİ: ARTIK DAHA İNCE VE AYNI FONT) --- */
+        .glitch-wrapper { display: flex; justify-content: center; margin-bottom: 5px; }
+        .glitch {
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 1.8rem; /* Boyut biraz dengelendi */
+            font-weight: 400; /* Kalınlık inceltildi (Normal) */
+            letter-spacing: -0.5px;
+            position: relative; color: var(--text-white);
+            margin: 0;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.8;
+        }
+        .glitch:hover::before {
+            left: 2px; text-shadow: -2px 0 #ff00c1;
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+        .glitch:hover::after {
+            left: -2px; text-shadow: -2px 0 #00fff9;
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); } 20% { clip-path: inset(60% 0 10% 0); }
+            40% { clip-path: inset(10% 0 50% 0); } 60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(30% 0 20% 0); } 100% { clip-path: inset(5% 0 60% 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); } 20% { clip-path: inset(30% 0 20% 0); }
+            40% { clip-path: inset(70% 0 10% 0); } 60% { clip-path: inset(20% 0 50% 0); }
+            80% { clip-path: inset(50% 0 30% 0); } 100% { clip-path: inset(10% 0 80% 0); }
+        }
+
+        .typing-wrapper {
+            height: 25px; margin-bottom: 10px;
+            font-family: 'JetBrains Mono', monospace; 
+            font-weight: 400; /* İsimle aynı kalınlık */
+            font-size: 0.9rem; color: var(--neon-cyan);
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .university {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; color: #aaa; margin-bottom: 25px; display: block;
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .links { display: flex; flex-direction: column; gap: 12px; }
+        .btn {
+            display: flex; align-items: center; justify-content: flex-start;
+            position: relative; padding: 14px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px;
+            color: var(--text-white); text-decoration: none; font-weight: 400; font-size: 0.95rem; /* Font inceltildi */
+            background: rgba(255, 255, 255, 0.03); transition: 0.3s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn i { 
+            margin-right: 15px; font-size: 1.2rem; color: var(--text-white); transition: 0.3s; width: 20px; text-align: center;
+        }
+        .btn:hover {
+            border-color: var(--neon-cyan); background: rgba(0, 243, 255, 0.1);
+            transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0, 243, 255, 0.1);
+        }
+        .btn:hover i { color: var(--code-green); transform: scale(1.1); }
+
+        .footer { margin-top: 25px; display: flex; justify-content: center; gap: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;}
+        .icon-link { color: #888; font-size: 1.3rem; transition: 0.3s; }
+        .icon-link:hover { color: var(--code-green); transform: scale(1.2); }
+    </style>
+</head>
+<body>
+
+    <div class="code-overlay">
+        <div class="code-content">
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import numpy as np
+# System Initialization...
+# Loading Neural Weights... [OK]
+# Connecting to GPU Cluster... [OK]
+class DeepLearningModel:
+    def __init__(self, input_shape):
+        self.model = models.Sequential()
+        self.model.add(layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape))
+        self.model.add(layers.MaxPooling2D((2, 2)))
+        self.model.add(layers.Flatten())
+        self.model.add(layers.Dense(64, activation='relu'))
+        self.model.add(layers.Dense(10))
+    def train(self, x_train, y_train):
+        print("Training started...")
+        self.model.fit(x_train, y_train, epochs=10)
+# Data Preprocessing Pipeline
+def process_data(image_path):
+    img = cv2.imread(image_path)
+    return img / 255.0
+# User: Durancan Cetin | Role: AI Engineer
+if __name__ == "__main__":
+    ai_agent = DeepLearningModel((224, 224, 3))
+    print("AI Architecture loaded.")
+    while True:
+        data = listen()
+        if data: predict(data)
+# NEU Computer Engineering Profile
+import pandas as pd
+df = pd.read_csv('dataset.csv')
+# --- EXTENDED CODE BLOCK 1 ---
+import torch
+import torch.nn as nn
+class Net(nn.Module):
+    def __init__(self):
+        super(Net, self).__init__()
+        self.conv1 = nn.Conv2d(1, 32, 3, 1)
+        self.conv2 = nn.Conv2d(32, 64, 3, 1)
+    def forward(self, x):
+        x = self.conv1(x)
+        return x
+# Initializing Matrix...
+matrix = np.random.rand(200, 200)
+# Durancan Cetin - AI Portfolio
+# Github: github.com/durancan
+# Analysis Complete. Rendering UI...
+# --- EXTENDED CODE BLOCK 2 ---
+def gradient_descent(x, y, theta, alpha, m, num_iterations):
+    x_trans = x.transpose()
+    for i in range(0, num_iterations):
+        hypothesis = np.dot(x, theta)
+        loss = hypothesis - y
+        cost = np.sum(loss ** 2) / (2 * m)
+        gradient = np.dot(x_trans, loss) / m
+        theta = theta - alpha * gradient
+    return theta
+# Checking system integrity...
+# Loading custom kernels...
+# Allocating memory blocks...
+# Connection established on port 8080.
+# Finalizing setup...
+# --- EXTENDED CODE BLOCK 3 ---
+# Starting background processes...
+# Optimization algorithm: Adam
+# Learning rate: 0.001
+class AutoEncoder(models.Model):
+    def __init__(self, latent_dim):
+        super(AutoEncoder, self).__init__()
+        self.latent_dim = latent_dim   
+        self.encoder = tf.keras.Sequential([
+          layers.Flatten(),
+          layers.Dense(latent_dim, activation='relu'),
+        ])
+    def call(self, x):
+        encoded = self.encoder(x)
+        return encoded
+# End of file stream.
+# Re-initializing loop...
+        </div>
+    </div>
+
+    <canvas id="neural-canvas"></canvas>
+
+    <div class="card" id="main-card">
+        <div class="profile-container">
+            <img src="profil.jpg" class="profile-img" id="myProfilePic">
+        </div>
+
+        <div class="glitch-wrapper">
+            <h1 class="glitch" data-text="DURANCAN ÇETİN">DURANCAN ÇETİN</h1>
+        </div>
+        
+        <div class="typing-wrapper">
+            > <span id="typing-text"></span><span class="blink-cursor" style="background: var(--neon-cyan); box-shadow: 0 0 5px var(--neon-cyan);"></span>
+        </div>
+
+        <span class="university">NEU Computer Engineering 2/4</span>
+
+        <div class="links">
+            <a href="https://www.linkedin.com/in/durancan-%C3%A7etin-b3457239a" target="_blank" class="btn"><i class="fab fa-linkedin-in"></i> Linkedin</a>
+            <a href="https://github.com/cetindurancan" target="_blank" class="btn"><i class="fab fa-github"></i> GitHub</a>
+            <a href="mailto:24100011024@erbakan.edu.tr" class="btn"><i class="fas fa-envelope-open-text"></i> Profesyonel Mail</a>
+            <a href="mailto:cetindurancan06@gmail.com" class="btn"><i class="fab fa-google"></i> Gmail</a>
+            <a href="https://instagram.com/durancan_cetin" target="_blank" class="btn"><i class="fab fa-instagram"></i> Instagram</a>
+        </div>
+
+        <div class="footer">
+            <a href="https://www.linkedin.com/in/durancan-%C3%A7etin-b3457239a" target="_blank" class="icon-link"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/cetindurancan" target="_blank" class="icon-link"><i class="fab fa-github"></i></a>
+            <a href="mailto:24100011024@erbakan.edu.tr" class="icon-link"><i class="fas fa-envelope-open-text"></i></a>
+            <a href="mailto:cetindurancan06@gmail.com" class="icon-link"><i class="fab fa-google"></i></a>
+            <a href="https://instagram.com/durancan_cetin" target="_blank" class="icon-link"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. KART GÖRÜNÜRLÜĞÜ ---
+        // Boot screen kalktığı için direkt açılış yapıyoruz.
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('main-card').classList.add('visible');
+                typeEffect();
+            }, 300); // 0.3 saniye sonra kart belirir
+        });
+
+        // --- 2. DİĞER JS KODLARI ---
+        document.getElementById('myProfilePic').src = "profil.jpg"; 
+
+        const textElement = document.getElementById('typing-text');
+        const phrases = ["Yapay Zeka Meraklısı", "Python & Deep Learning", "Model Eğitiliyor...", "Görüntü İşleme", "Veri Bilimi"];
+        let phraseIndex = 0, charIndex = 0, isDeleting = false;
+        function typeEffect() {
+            const currentPhrase = phrases[phraseIndex];
+            if (isDeleting) { textElement.textContent = currentPhrase.substring(0, charIndex - 1); charIndex--; } 
+            else { textElement.textContent = currentPhrase.substring(0, charIndex + 1); charIndex++; }
+            let typeSpeed = isDeleting ? 40 : 80;
+            if (!isDeleting && charIndex === currentPhrase.length) { isDeleting = true; typeSpeed = 2000; } 
+            else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; typeSpeed = 400; }
+            setTimeout(typeEffect, typeSpeed);
+        }
+
+        // --- 3. SİNİR AĞI ---
+        const canvas = document.getElementById("neural-canvas");
+        const ctx = canvas.getContext("2d");
+        let w, h, particles;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        class Particle {
+            constructor() { this.x = Math.random()*w; this.y = Math.random()*h; this.vx = (Math.random()-0.5)*0.8; this.vy = (Math.random()-0.5)*0.8; this.size = Math.random()*1.8; }
+            update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>w)this.vx*=-1; if(this.y<0||this.y>h)this.vy*=-1; }
+            draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fillStyle = "#00f3ff"; ctx.fill(); }
+        }
+        function initParticles() { 
+            particles = []; 
+            // YOĞUNLUK YÜKSEK TUTULDU
+            let count=(w*h)/3500; 
+            for(let i=0;i<count;i++)particles.push(new Particle()); 
+        }
+        function animate() {
+            ctx.clearRect(0,0,w,h);
+            for(let i=0; i<particles.length; i++){
+                let p = particles[i]; p.update(); p.draw();
+                for(let j=i; j<particles.length; j++){
+                    let p2 = particles[j]; let d = Math.sqrt((p.x-p2.x)**2 + (p.y-p2.y)**2);
+                    if(d < 125){ ctx.beginPath(); ctx.strokeStyle = `rgba(0, 243, 255, ${1 - d/125})`; ctx.lineWidth = 0.4; ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        initParticles(); animate();
+    </script>
+</body>
+</html>
