@@ -38,7 +38,6 @@
             z-index: -2;
             overflow: hidden; pointer-events: none; display: flex; justify-content: center;
         }
-        /* Animasyon süresini ve akışın düzgünlüğü için ayar */
         .code-content { 
             width: 100%; padding: 20px; text-align: left; 
             animation: scrollUp 100s linear infinite; 
@@ -60,13 +59,24 @@
         }
         .card.visible { opacity: 1; transform: translateY(0) scale(1); }
 
+        /* --- PROFİL ÜST KISIM --- */
+        .profile-top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 20px;
+            height: 150px;
+        }
+
         .profile-container {
-            width: 140px; height: 140px; margin: 0 auto 20px; position: relative;
+            width: 140px; height: 140px; position: relative; z-index: 5;
         }
         .profile-img {
             width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
             border: 2px solid var(--neon-cyan);
             box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+            background: #000;
         }
         .profile-container::before {
             content: ''; position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px;
@@ -75,12 +85,55 @@
         }
         @keyframes rotate { 100% { transform: rotate(360deg); } }
 
-        /* --- İSİM (GÜNCELLENDİ: ARTIK DAHA İNCE VE AYNI FONT) --- */
+        /* --- YAN ANİMASYONLAR --- */
+        .profile-side-animation {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 360px; height: 140px;
+            display: flex; justify-content: space-between;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        /* GÜNCELLEME: Kodlar daha silik yapıldı (opacity düşürüldü) */
+        .side-code {
+            width: 90px; height: 100%;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.60rem;
+            color: var(--neon-cyan);
+            opacity: 0.25; /* DEĞİŞTİ: 0.5'ten 0.25'e düşürüldü (Daha silik) */
+            position: relative;
+            overflow: hidden;
+        }
+        .side-neural {
+            width: 90px; height: 100%;
+            position: absolute; top: 0;
+            /* Sinir ağları canvas ile çizildiği için opacity buradan değil JS'den ayarlanıyor */
+        }
+        .left-group { position: absolute; left: 0; top: 0; height: 100%; width: 100px; }
+        .right-group { position: absolute; right: 0; top: 0; height: 100%; width: 100px; text-align: right;}
+
+        .side-code-content {
+            animation: sideScroll 20s linear infinite;
+            white-space: pre;
+            position: absolute; top: 0; left: 0;
+            width: 100%;
+        }
+        @keyframes sideScroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+        
+        #side-neural-canvas-left, #side-neural-canvas-right {
+            position: absolute; top: 0; width: 100%; height: 100%;
+        }
+        #side-neural-canvas-left { left: 0; }
+        #side-neural-canvas-right { right: 0; }
+
+
+        /* --- İSİM AYARLARI --- */
         .glitch-wrapper { display: flex; justify-content: center; margin-bottom: 5px; }
         .glitch {
             font-family: 'JetBrains Mono', monospace; 
-            font-size: 1.8rem; /* Boyut biraz dengelendi */
-            font-weight: 400; /* Kalınlık inceltildi (Normal) */
+            font-size: 1.8rem; 
+            font-weight: 400; 
             letter-spacing: -0.5px;
             position: relative; color: var(--text-white);
             margin: 0;
@@ -111,7 +164,7 @@
         .typing-wrapper {
             height: 25px; margin-bottom: 10px;
             font-family: 'JetBrains Mono', monospace; 
-            font-weight: 400; /* İsimle aynı kalınlık */
+            font-weight: 400; 
             font-size: 0.9rem; color: var(--neon-cyan);
         }
         @keyframes blink { 50% { opacity: 0; } }
@@ -128,7 +181,7 @@
             display: flex; align-items: center; justify-content: flex-start;
             position: relative; padding: 14px 20px;
             border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px;
-            color: var(--text-white); text-decoration: none; font-weight: 400; font-size: 0.95rem; /* Font inceltildi */
+            color: var(--text-white); text-decoration: none; font-weight: 400; font-size: 0.95rem; 
             background: rgba(255, 255, 255, 0.03); transition: 0.3s;
             font-family: 'JetBrains Mono', monospace;
         }
@@ -235,8 +288,55 @@ class AutoEncoder(models.Model):
     <canvas id="neural-canvas"></canvas>
 
     <div class="card" id="main-card">
-        <div class="profile-container">
-            <img src="profil.jpg" class="profile-img" id="myProfilePic">
+        
+        <div class="profile-top">
+            <div class="profile-side-animation">
+                <div class="left-group">
+                    <div class="side-code">
+                        <div class="side-code-content">
+def AI_init():
+  print("Booting..")
+  load_weights()
+  connect_gpu()
+  # Neural Net
+  layer1 = Dense(64)
+  layer2 = Dense(32)
+  # Training...
+  for i in range(10):
+    train_step()
+# Repeat for visual
+def AI_init():
+  print("Booting..")
+  load_weights()
+                        </div>
+                    </div>
+                    <canvas id="side-neural-canvas-left"></canvas>
+                </div>
+
+                <div class="right-group">
+                    <div class="side-code">
+                        <div class="side-code-content" style="animation-delay: -7s;">
+class Model(nn.Module):
+  def forward(self, x):
+    x = self.conv(x)
+    return F.relu(x)
+# Data Flow
+data = load_data()
+result = model(data)
+# Optimization
+optimizer.step()
+# AI Ready [OK]
+class Model(nn.Module):
+  def forward(self, x):
+                        </div>
+                    </div>
+                    <canvas id="side-neural-canvas-right"></canvas>
+                </div>
+            </div>
+
+            <div class="profile-container">
+                <img src="profil.jpg" class="profile-img" id="myProfilePic">
+            </div>
         </div>
 
         <div class="glitch-wrapper">
@@ -268,12 +368,11 @@ class AutoEncoder(models.Model):
 
     <script>
         // --- 1. KART GÖRÜNÜRLÜĞÜ ---
-        // Boot screen kalktığı için direkt açılış yapıyoruz.
         window.addEventListener('load', () => {
             setTimeout(() => {
                 document.getElementById('main-card').classList.add('visible');
                 typeEffect();
-            }, 300); // 0.3 saniye sonra kart belirir
+            }, 300);
         });
 
         // --- 2. DİĞER JS KODLARI ---
@@ -292,7 +391,7 @@ class AutoEncoder(models.Model):
             setTimeout(typeEffect, typeSpeed);
         }
 
-        // --- 3. SİNİR AĞI ---
+        // --- 3. ANA SİNİR AĞI (ARKA PLAN) ---
         const canvas = document.getElementById("neural-canvas");
         const ctx = canvas.getContext("2d");
         let w, h, particles;
@@ -305,7 +404,6 @@ class AutoEncoder(models.Model):
         }
         function initParticles() { 
             particles = []; 
-            // YOĞUNLUK YÜKSEK TUTULDU
             let count=(w*h)/3500; 
             for(let i=0;i<count;i++)particles.push(new Particle()); 
         }
@@ -321,6 +419,38 @@ class AutoEncoder(models.Model):
             requestAnimationFrame(animate);
         }
         initParticles(); animate();
+
+        // --- 4. YAN SİNİR AĞLARI (GÜNCELLENDİ: DAHA BELİRGİN) ---
+        function createSideNeural(canvasId) {
+            const sideCanvas = document.getElementById(canvasId);
+            const sideCtx = sideCanvas.getContext("2d");
+            let sw = sideCanvas.width = 100; 
+            let sh = sideCanvas.height = 140;
+            let sideParticles = [];
+
+            class SideParticle {
+                constructor() { this.x = Math.random()*sw; this.y = Math.random()*sh; this.vx = (Math.random()-0.5)*0.5; this.vy = (Math.random()-0.5)*0.5; this.size = Math.random()*1.2; }
+                update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>sw)this.vx*=-1; if(this.y<0||this.y>sh)this.vy*=-1; }
+                draw() { sideCtx.beginPath(); sideCtx.arc(this.x, this.y, this.size, 0, Math.PI*2); sideCtx.fillStyle = "#00f3ff"; sideCtx.fill(); }
+            }
+            for(let i=0; i<20; i++) sideParticles.push(new SideParticle()); 
+
+            function sideAnimate() {
+                sideCtx.clearRect(0,0,sw,sh);
+                for(let i=0; i<sideParticles.length; i++){
+                    let p = sideParticles[i]; p.update(); p.draw();
+                    for(let j=i; j<sideParticles.length; j++){
+                        let p2 = sideParticles[j]; let d = Math.sqrt((p.x-p2.x)**2 + (p.y-p2.y)**2);
+                        // DEĞİŞİKLİK BURADA: Mesafe 55'e, kalınlık 0.5'e çıkarıldı (Daha belirgin)
+                        if(d < 55){ sideCtx.beginPath(); sideCtx.strokeStyle = `rgba(0, 243, 255, ${1 - d/55})`; sideCtx.lineWidth = 0.5; sideCtx.moveTo(p.x, p.y); sideCtx.lineTo(p2.x, p2.y); sideCtx.stroke(); }
+                    }
+                }
+                requestAnimationFrame(sideAnimate);
+            }
+            sideAnimate();
+        }
+        createSideNeural('side-neural-canvas-left');
+        createSideNeural('side-neural-canvas-right');
     </script>
 </body>
 </html>
